@@ -1,0 +1,67 @@
+.cursor {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-cursor);
+  pointer-events: none;
+}
+
+.cursor__dot,
+.cursor__ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: var(--r-full);
+  will-change: transform;
+}
+
+.cursor__dot {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  background: var(--accent);
+}
+
+.cursor__ring {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -18px 0 0 -18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  backdrop-filter: blur(1px);
+  transition:
+    width 260ms var(--e-out),
+    height 260ms var(--e-out),
+    margin 260ms var(--e-out),
+    background-color 260ms var(--e-out);
+}
+
+.cursor__ring--label {
+  width: auto;
+  height: auto;
+  min-width: 78px;
+  margin: -18px 0 0 -39px;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  border-color: transparent;
+}
+
+.cursor__label {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+/* Esconde o cursor nativo apenas quando o customizado está montado */
+.has-custom-cursor,
+.has-custom-cursor a,
+.has-custom-cursor button,
+.has-custom-cursor [data-cursor] {
+  cursor: none;
+}

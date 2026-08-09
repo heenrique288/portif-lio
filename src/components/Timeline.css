@@ -1,0 +1,592 @@
+/* A cor da era é interpolável: registrada como <color>, ela faz a transição
+   suavemente e leva junto tudo que depende de var(--accent) — onda, brilho,
+   marcadores. Navegadores sem @property apenas trocam a cor sem transição. */
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #60a5fa;
+}
+
+.timeline {
+  position: relative;
+  border-top: 1px solid var(--line);
+  transition: --accent 700ms var(--e-out);
+}
+
+/* Não limitar a largura aqui: o elemento também é `.shell`, e um max-width
+   somado ao margin-inline:auto deslocaria a coluna inteira para o centro. */
+.timeline__intro {
+  display: grid;
+  gap: var(--s-2);
+  padding-block: clamp(5rem, 12vh, var(--s-8)) clamp(2.5rem, 6vh, 4rem);
+}
+
+.timeline__intro .section-title {
+  max-width: 20ch;
+}
+
+.timeline__scroller {
+  position: relative;
+}
+
+.timeline__viewport.is-pinned {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.timeline__glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    58% 52% at 50% 52%,
+    color-mix(in srgb, var(--accent) 15%, transparent),
+    transparent 72%
+  );
+}
+
+.timeline__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: var(--s-2);
+  font-size: var(--t-xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.timeline__hint-icon {
+  position: relative;
+  width: 28px;
+  height: 1px;
+  background: var(--line-strong);
+  overflow: visible;
+}
+
+.timeline__hint-icon::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  animation: hint-slide 2.4s var(--e-in-out) infinite;
+}
+
+@keyframes hint-slide {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  75% {
+    transform: translateX(23px);
+    opacity: 1;
+  }
+  90% {
+    transform: translateX(23px);
+    opacity: 0;
+  }
+}
+
+/* --- trilho horizontal --- */
+
+.timeline__track {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  padding-inline: clamp(3rem, 9vw, 9rem);
+  will-change: transform;
+}
+
+.timeline__wave {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  z-index: 0;
+  translate: 0 -50%;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.wave {
+  fill: none;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 0.01 19;
+}
+
+.wave--base {
+  stroke: rgba(255, 255, 255, 0.19);
+}
+
+.wave--lit {
+  stroke: var(--accent);
+}
+
+.wave__head {
+  fill: var(--accent);
+}
+
+.wave__halo {
+  fill: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* --- era --- */
+
+.era {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: clamp(2rem, 4vw, 4.5rem);
+  padding-right: clamp(4rem, 9vw, 10rem);
+}
+
+.era__intro {
+  position: relative;
+  flex: 0 0 auto;
+  width: min(40ch, 40vw);
+}
+
+/* Apaga a onda atrás do texto sem desenhar uma caixa visível: o degradê
+   radial some antes de alcançar qualquer borda. */
+.era__intro::before {
+  content: "";
+  position: absolute;
+  inset: -2.5rem -3.5rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at center,
+    rgb(8 8 11 / 0.95) 38%,
+    rgb(8 8 11 / 0.75) 58%,
+    rgb(8 8 11 / 0) 76%
+  );
+}
+
+.era__period {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 5.5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: color-mix(in srgb, var(--era-accent) 12%, transparent);
+  -webkit-text-stroke: 1.25px color-mix(in srgb, var(--era-accent) 90%, transparent);
+}
+
+.era__kicker {
+  margin-top: 0.9rem;
+  font-family: var(--font-display);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--era-accent);
+}
+
+.era__title {
+  margin-top: 0.4rem;
+  font-size: clamp(1.6rem, 2.6vw, 2.35rem);
+}
+
+.era__summary {
+  margin-top: var(--s-2);
+  font-size: var(--t-sm);
+  color: var(--fg-muted);
+  line-height: 1.62;
+}
+
+.era__facts {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: var(--s-3);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line);
+}
+
+.era__facts li {
+  position: relative;
+  padding-left: 1.1rem;
+  font-size: var(--t-xs);
+  color: var(--fg-muted);
+  line-height: 1.5;
+}
+
+.era__facts li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.5em;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-full);
+  background: var(--era-accent);
+}
+
+/* --- trilho de fotos --- */
+
+.era__rail {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.4vw, 2.5rem);
+}
+
+.rail-item {
+  --wave-y: 0px;
+  flex: 0 0 auto;
+  align-self: center;
+  will-change: transform;
+}
+
+/* A translação em % refere-se à própria altura: encosta o item na onda
+   sem depender de conhecer a altura de cada foto. */
+.rail-item--up {
+  transform: translateY(calc(var(--wave-y) - 50% - 36px));
+}
+
+.rail-item--down {
+  transform: translateY(calc(var(--wave-y) + 50% + 36px));
+}
+
+/* --- foto --- */
+
+.photo {
+  position: relative;
+  /* Teto de altura mantém folga entre as fotos de baixo e a barra de anos */
+  height: clamp(190px, 25vh, 278px);
+  aspect-ratio: var(--ratio);
+  min-width: 148px;
+  max-width: 440px;
+  padding: 0;
+  overflow: visible;
+}
+
+.photo__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line);
+  background: var(--bg-1);
+  transition:
+    transform var(--d-slow) var(--e-out),
+    border-color var(--d-slow) var(--e-out),
+    box-shadow var(--d-slow) var(--e-out);
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale var(--d-slow) var(--e-out);
+}
+
+.photo:hover,
+.photo:focus-visible {
+  z-index: 5;
+}
+
+.photo:hover .photo__inner,
+.photo:focus-visible .photo__inner {
+  transform: scale(1.09);
+  border-color: color-mix(in srgb, var(--era-accent) 55%, transparent);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+}
+
+.photo:hover img,
+.photo:focus-visible img {
+  scale: 1.06;
+}
+
+.photo__caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: grid;
+  gap: 0.15rem;
+  padding: 2.2rem 0.85rem 0.8rem;
+  text-align: left;
+  background: linear-gradient(to top, rgba(6, 6, 9, 0.95), rgba(6, 6, 9, 0.6) 55%, transparent);
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity var(--d-base) var(--e-out),
+    transform var(--d-base) var(--e-out);
+}
+
+.photo:hover .photo__caption,
+.photo:focus-visible .photo__caption {
+  opacity: 1;
+  transform: none;
+}
+
+.photo__caption strong {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.photo__caption span {
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--fg-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* --- cartão de texto --- */
+
+.note {
+  display: grid;
+  gap: 0.4rem;
+  width: min(288px, 62vw);
+  padding: 1.4rem 1.3rem;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--era-accent) 11%, var(--bg-1)),
+    var(--bg-1) 65%
+  );
+  transition:
+    border-color var(--d-base) var(--e-out),
+    transform var(--d-base) var(--e-out);
+}
+
+.note:hover {
+  border-color: color-mix(in srgb, var(--era-accent) 45%, transparent);
+}
+
+.note--highlight {
+  border-color: color-mix(in srgb, var(--era-accent) 40%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--era-accent) 16%, transparent);
+}
+
+.note__label {
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--era-accent);
+}
+
+.note__title {
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.note__text {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--fg-muted);
+}
+
+/* --- marcadores de era --- */
+
+.timeline__markers {
+  position: absolute;
+  bottom: clamp(1.25rem, 4vh, 2.5rem);
+  left: 50%;
+  z-index: 4;
+  translate: -50% 0;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--bg) 74%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.marker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  border-radius: var(--r-full);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--fg-dim);
+  transition:
+    color var(--d-base) var(--e-out),
+    background-color var(--d-base) var(--e-out);
+}
+
+.marker:hover {
+  color: var(--fg);
+}
+
+.marker.is-active {
+  color: var(--fg);
+  background: color-mix(in srgb, var(--era-accent) 20%, transparent);
+}
+
+.marker__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-full);
+  background: currentColor;
+  opacity: 0.5;
+  transition: background-color var(--d-base) var(--e-out), opacity var(--d-base) var(--e-out);
+}
+
+.marker.is-active .marker__dot {
+  background: var(--era-accent);
+  opacity: 1;
+}
+
+/* ==========================================================================
+   Versão empilhada (telas estreitas / menos movimento)
+   ========================================================================== */
+
+.stacked {
+  display: grid;
+  gap: clamp(3.5rem, 9vw, 6rem);
+  margin-top: var(--s-5);
+}
+
+.stacked__era {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.stacked__era::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 0.6rem;
+  bottom: -1px;
+  width: 2px;
+  background-image: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--accent) 65%, transparent) 55%,
+    transparent 0
+  );
+  background-size: 2px 12px;
+  background-repeat: repeat-y;
+}
+
+.stacked__era::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.45rem;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.stacked__period {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 10vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: color-mix(in srgb, var(--accent) 12%, transparent);
+  -webkit-text-stroke: 1.25px color-mix(in srgb, var(--accent) 90%, transparent);
+}
+
+.stacked__title {
+  margin-top: 0.35rem;
+  font-size: var(--t-h3);
+}
+
+.stacked__summary {
+  margin-top: var(--s-2);
+  max-width: var(--measure);
+  color: var(--fg-muted);
+  font-size: var(--t-sm);
+}
+
+.stacked__era .era__kicker {
+  color: var(--accent);
+  margin-top: 0.85rem;
+}
+
+.stacked__era .era__facts li::before {
+  background: var(--accent);
+}
+
+.stacked__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-top: var(--s-4);
+}
+
+.stacked__note-wrap {
+  grid-column: 1 / -1;
+}
+
+.stacked__note-wrap .note {
+  width: 100%;
+  --era-accent: var(--accent);
+}
+
+.stacked__photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background: var(--bg-1);
+}
+
+.stacked__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stacked__caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 1.75rem 0.6rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: left;
+  line-height: 1.3;
+  background: linear-gradient(to top, rgba(6, 6, 9, 0.94), transparent);
+}
+
+@media (min-width: 620px) {
+  .stacked__grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+  .stacked__note-wrap {
+    grid-column: span 2;
+  }
+}

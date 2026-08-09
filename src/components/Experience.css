@@ -1,0 +1,105 @@
+.experience {
+  border-top: 1px solid var(--line);
+}
+
+.experience__head {
+  display: grid;
+  gap: var(--s-2);
+  max-width: 62ch;
+}
+
+.experience__list {
+  display: grid;
+  margin-top: var(--s-5);
+  border-top: 1px solid var(--line);
+}
+
+.job {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4) 0;
+  border-bottom: 1px solid var(--line);
+  transition: background-color var(--d-base) var(--e-out);
+}
+
+.job:hover {
+  background: color-mix(in srgb, var(--bg-1) 55%, transparent);
+}
+
+.job__period {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-display);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+.job__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.2rem 0.6rem;
+  font-style: normal;
+  font-size: 0.625rem;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius: var(--r-full);
+}
+
+.job__badge::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  animation: pin-pulse 2.6s ease-in-out infinite;
+}
+
+.job__org {
+  font-size: var(--t-h3);
+}
+
+.job__role {
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.job__kind {
+  margin-top: 0.15rem;
+  font-size: var(--t-xs);
+  letter-spacing: 0.04em;
+  color: var(--fg-dim);
+}
+
+.job__desc {
+  margin-top: var(--s-2);
+  max-width: var(--measure);
+  font-size: var(--t-sm);
+  color: var(--fg-muted);
+}
+
+@media (min-width: 800px) {
+  .job {
+    grid-template-columns: 14rem minmax(0, 1fr);
+    gap: var(--s-4);
+    align-items: start;
+    padding-inline: var(--s-2);
+    margin-inline: calc(var(--s-2) * -1);
+    border-radius: var(--r-md);
+  }
+
+  .job__period {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding-top: 0.4rem;
+  }
+}

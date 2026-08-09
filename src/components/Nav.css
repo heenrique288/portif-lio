@@ -1,0 +1,215 @@
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: calc(var(--z-nav) + 1);
+  width: 100%;
+  height: 2px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 40%, #fff));
+}
+
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-nav);
+  width: 100%;
+  transition:
+    background-color var(--d-base) var(--e-out),
+    border-color var(--d-base) var(--e-out),
+    backdrop-filter var(--d-base) var(--e-out);
+  border-bottom: 1px solid transparent;
+}
+
+.nav--solid {
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom-color: var(--line);
+}
+
+.nav__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding: 0.85rem var(--gutter);
+}
+
+/* --- marca --- */
+
+.nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 44px;
+}
+
+.nav__mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 22%, transparent), transparent);
+  font-family: var(--font-display);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  transition: border-color var(--d-base) var(--e-out);
+}
+
+.nav__brand:hover .nav__mark {
+  border-color: var(--accent);
+}
+
+.nav__brand-text {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.nav__brand-text small {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+}
+
+/* --- links --- */
+
+.nav__links {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.nav__link {
+  position: relative;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.9375rem;
+  color: var(--fg-muted);
+  border-radius: var(--r-full);
+  transition: color var(--d-fast) var(--e-out);
+}
+
+.nav__link:hover {
+  color: var(--fg);
+}
+
+.nav__link.is-active {
+  color: var(--fg);
+}
+
+.nav__link-dot {
+  position: absolute;
+  left: 50%;
+  bottom: 0.15rem;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+}
+
+/* --- botão do menu --- */
+
+.nav__toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  transition: border-color var(--d-fast) var(--e-out);
+}
+
+.nav__toggle:hover {
+  border-color: var(--line-strong);
+}
+
+.nav__burger {
+  display: grid;
+  gap: 5px;
+  width: 18px;
+}
+
+.nav__burger i {
+  display: block;
+  height: 1.5px;
+  background: var(--fg);
+  border-radius: 2px;
+  transition: transform var(--d-base) var(--e-out);
+}
+
+.nav__burger.is-open i:first-child {
+  transform: translateY(3.25px) rotate(45deg);
+}
+
+.nav__burger.is-open i:last-child {
+  transform: translateY(-3.25px) rotate(-45deg);
+}
+
+/* --- menu mobile --- */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-nav) - 1);
+  display: grid;
+  place-items: center;
+  padding: 6rem var(--gutter) var(--s-5);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(20px);
+}
+
+.menu__list {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: 30rem;
+}
+
+.menu__item {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.7rem 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 9vw, 2.75rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  border-bottom: 1px solid var(--line);
+  transition: color var(--d-fast) var(--e-out);
+}
+
+.menu__item:hover {
+  color: var(--accent);
+}
+
+.menu__index {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  color: var(--fg-dim);
+}
+
+@media (min-width: 900px) {
+  .nav__links {
+    display: flex;
+  }
+  .nav__toggle {
+    display: none;
+  }
+}

@@ -1,0 +1,297 @@
+/* ==========================================================================
+   Design tokens
+   Estilo: Motion-Driven + Minimalism, atmosfera Aurora UI
+   Tipografia: Space Grotesk (display) + DM Sans (texto)
+   ========================================================================== */
+
+:root {
+  /* --- superfícies --- */
+  --bg: #08080b;
+  --bg-1: #0e0e13;
+  --bg-2: #15151c;
+  --bg-3: #1d1d26;
+
+  /* --- texto --- */
+  --fg: #f4f4f5;
+  --fg-muted: #a1a1aa; /* 7.7:1 sobre --bg */
+  --fg-dim: #71717a;
+
+  /* --- linhas --- */
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  /* --- acento (herdado por era / seção) --- */
+  --accent: #60a5fa;
+  --accent-ink: #08080b;
+
+  /* --- acentos por era da trajetória --- */
+  --era-amber: #fbbf24;
+  --era-cyan: #22d3ee;
+  --era-emerald: #34d399;
+  --era-blue: #60a5fa;
+  --era-violet: #a78bfa;
+  --era-rose: #fb7185;
+
+  /* --- tipografia --- */
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --t-display: clamp(3.25rem, 13vw, 11rem);
+  --t-h1: clamp(2.5rem, 7vw, 5.5rem);
+  --t-h2: clamp(2rem, 5vw, 3.5rem);
+  --t-h3: clamp(1.35rem, 2.4vw, 1.9rem);
+  --t-lead: clamp(1.05rem, 1.6vw, 1.3rem);
+  --t-body: clamp(1rem, 1.05vw, 1.0625rem);
+  --t-sm: 0.9375rem;
+  --t-xs: 0.8125rem;
+
+  /* --- espaçamento (marketing / baixa densidade) --- */
+  --s-1: 0.5rem;
+  --s-2: 1rem;
+  --s-3: 1.5rem;
+  --s-4: 2rem;
+  --s-5: 3rem;
+  --s-6: 4rem;
+  --s-7: 6rem;
+  --s-8: 9rem;
+
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --measure: 62ch;
+  --maxw: 1320px;
+
+  /* --- raios --- */
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 24px;
+  --r-full: 999px;
+
+  /* --- movimento (skill: 150–400ms) --- */
+  --e-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --e-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --d-fast: 180ms;
+  --d-base: 280ms;
+  --d-slow: 420ms;
+
+  --z-nav: 60;
+  --z-cursor: 90;
+  --z-overlay: 80;
+}
+
+/* ==========================================================================
+   Reset
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+/* Lenis assume o controle da rolagem suave quando ativo */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+
+/* ==========================================================================
+   Acessibilidade
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  top: var(--s-2);
+  left: var(--s-2);
+  z-index: 200;
+  padding: 0.75rem 1.25rem;
+  background: var(--fg);
+  color: var(--bg);
+  border-radius: var(--r-sm);
+  font-weight: 500;
+  transform: translateY(-200%);
+  transition: transform var(--d-fast) var(--e-out);
+}
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ==========================================================================
+   Utilitários de layout
+   ========================================================================== */
+
+.shell {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding-block: clamp(5rem, 12vh, var(--s-8));
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-display);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 1.75rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+.section-title {
+  font-size: var(--t-h2);
+  margin-top: var(--s-3);
+}
+
+.lead {
+  font-size: var(--t-lead);
+  color: var(--fg-muted);
+  max-width: var(--measure);
+  line-height: 1.62;
+}
+
+.rule {
+  height: 1px;
+  border: 0;
+  background: var(--line);
+}
+
+/* Ruído sutil sobre os gradientes — evita banding (Aurora UI) */
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.038;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   Preferência por menos movimento
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
