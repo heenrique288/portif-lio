@@ -1,0 +1,119 @@
+/* ==========================================================================
+   Primitivas de movimento — estilos de apoio
+   ========================================================================== */
+
+/* --- odômetro --- */
+
+.odo {
+  display: inline-flex;
+  align-items: flex-end;
+  line-height: 1;
+}
+
+.odo__reel {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+}
+
+.odo__strip {
+  display: block;
+  will-change: transform;
+}
+
+.odo__strip span {
+  display: block;
+  height: 1em;
+  line-height: 1;
+}
+
+.odo__fixed {
+  display: inline-block;
+  line-height: 1;
+}
+
+/* --- palavras que sobem --- */
+
+.rise__mask {
+  display: inline-block;
+  overflow: hidden;
+  /* Compensa o recorte das descidas (g, j, y) sem abrir espaço na linha */
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+  vertical-align: bottom;
+}
+
+.rise__mask:not(:last-child)::after {
+  content: "\00a0";
+}
+
+.rise__word {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* --- texto que acende com a rolagem --- */
+
+.prose__w {
+  transition: color var(--d-base) var(--e-out);
+}
+
+.prose__w.is-strong {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+/* --- cabeçalho de seção --- */
+
+.sec-head {
+  display: grid;
+  gap: var(--s-2);
+  max-width: 64ch;
+}
+
+.sec-head__top {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: var(--s-1);
+}
+
+.sec-head__index {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  padding: 0.2rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+  border-radius: var(--r-sm);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.sec-head__eyebrow {
+  font-family: var(--font-display);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+.sec-head__rule {
+  flex: 1;
+  height: 1px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 55%, transparent), transparent);
+}
+
+.sec-head__title {
+  font-size: var(--t-h2);
+}
+
+.sec-head__lead {
+  margin-top: var(--s-1);
+}

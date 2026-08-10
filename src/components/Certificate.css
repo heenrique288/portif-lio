@@ -1,0 +1,416 @@
+/* ==========================================================================
+   Certificado INPI
+   Paleta própria: ouro sobre tinta escura — a cor de documento oficial, não a
+   do acento do cartão.
+   ========================================================================== */
+
+.cert {
+  --gold: #e3b23c;
+  --gold-soft: #f2d488;
+  --ink: #0c0a08;
+  --stamp: #57d2a0;
+
+  /* Posicionado: sem isso o numeral fantasma do cartão (absolute, z-index 0)
+     pintaria por cima do certificado, que é um item de grade estático. */
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 460px;
+  will-change: transform;
+}
+
+.cert__paper {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(1.75rem, 4vw, 2.5rem) clamp(1.35rem, 3.5vw, 2.25rem) clamp(1.5rem, 3.5vw, 2rem);
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
+  color: #f6efe2;
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(227, 178, 60, 0.16), transparent 62%),
+    linear-gradient(168deg, #17130d 0%, var(--ink) 55%, #120f0b 100%);
+  box-shadow:
+    0 30px 70px -30px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 1px rgba(227, 178, 60, 0.07),
+    inset 0 1px 0 rgba(242, 212, 136, 0.18);
+  transform-style: preserve-3d;
+}
+
+/* Moldura dupla, como a borda impressa de um diploma */
+.cert__edge {
+  position: absolute;
+  inset: 9px;
+  pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--gold) 22%, transparent);
+  border-radius: 3px;
+}
+
+.cert__edge::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--gold) 9%, transparent);
+  border-radius: 2px;
+}
+
+/* --- guilhoché --- */
+
+.cert__guilloche {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  z-index: 0;
+  /* Bem maior que o papel e com desvanecimento longo: a máscara antiga
+     terminava dentro do cartão e desenhava um círculo visível, que brigava
+     com o selo logo abaixo. */
+  width: 260%;
+  translate: -50% -50%;
+  pointer-events: none;
+  opacity: 0.34;
+  mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0, 0, 0, 0.5) 34%, transparent 62%);
+}
+
+.cert__rosette ellipse {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 0.4;
+  opacity: 0.28;
+}
+
+.cert__rosette {
+  transform-origin: center;
+  animation: cert-rosette 90s linear infinite;
+}
+
+.cert__rosette--inner {
+  animation-duration: 62s;
+  animation-direction: reverse;
+}
+
+.cert__rosette--inner ellipse {
+  stroke-width: 0.35;
+  opacity: 0.2;
+}
+
+@keyframes cert-rosette {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reflexo holográfico preso ao ponteiro (--mx/--my vêm do Tilt) */
+.cert__sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: calc(var(--lit, 0) * 0.9);
+  transition: opacity var(--d-slow) var(--e-out);
+  background:
+    radial-gradient(
+      42% 42% at var(--mx, 50%) var(--my, 50%),
+      rgba(255, 240, 205, 0.16),
+      transparent 70%
+    ),
+    conic-gradient(
+      from 210deg at var(--mx, 50%) var(--my, 50%),
+      transparent,
+      rgba(120, 200, 255, 0.1),
+      rgba(255, 190, 120, 0.12),
+      transparent 55%
+    );
+  mix-blend-mode: screen;
+}
+
+/* --- cabeçalho --- */
+
+.cert__head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--gold) 20%, transparent);
+}
+
+.cert__crest {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border-radius: 9px;
+  border: 1px solid color-mix(in srgb, var(--gold) 30%, transparent);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+}
+
+.cert__crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cert__org {
+  display: grid;
+  gap: 0.1rem;
+  font-family: var(--font-display);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gold-soft) 80%, #fff);
+}
+
+.cert__org em {
+  font-style: normal;
+  font-size: 0.5625rem;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--gold) 60%, transparent);
+}
+
+/* --- espécie do documento --- */
+
+/* Título e carimbo dividem a linha. Com o carimbo em fluxo não há como ele
+   cair por cima do texto, o que acontecia quando era `absolute`. */
+.cert__title-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1.1rem;
+}
+
+.cert__kind {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.4vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+}
+
+/* --- número do processo --- */
+
+.cert__number {
+  position: relative;
+  z-index: 2;
+  margin-top: 1.15rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 26%, transparent);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(227, 178, 60, 0.05) 0 2px,
+      transparent 2px 6px
+    ),
+    rgba(0, 0, 0, 0.35);
+}
+
+.cert__number-label {
+  display: block;
+  font-size: 0.5625rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gold) 62%, transparent);
+}
+
+.cert__number-value {
+  display: block;
+  margin-top: 0.2rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 3vw, 1.5rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-soft);
+  text-shadow: 0 0 22px rgba(227, 178, 60, 0.35);
+}
+
+/* --- dados --- */
+
+.cert__grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 0.9rem;
+  margin: 1rem 0 0;
+}
+
+.cert__grid dt {
+  font-size: 0.5625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+.cert__grid dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+/* --- rodapé: vigência + selo, cada um na sua célula --- */
+
+.cert__foot {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.75rem, 2.5vw, 1.25rem);
+  margin-top: 1.15rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
+.cert__span {
+  min-width: 0;
+}
+
+.cert__span-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.5625rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+.cert__span-head strong {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  color: var(--gold-soft);
+}
+
+.cert__span-track {
+  position: relative;
+  height: 10px;
+  margin-top: 0.5rem;
+}
+
+.cert__span-fill {
+  position: absolute;
+  inset: 4px 0 auto;
+  height: 2px;
+  transform-origin: 0 50%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 25%, transparent));
+}
+
+.cert__tick {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 10px;
+  transform-origin: 50% 100%;
+  background: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+
+.cert__span-foot {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font-family: var(--font-display);
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  color: color-mix(in srgb, var(--gold) 65%, transparent);
+}
+
+/* --- selo --- */
+
+.cert__seal {
+  flex: none;
+  width: clamp(76px, 17vw, 96px);
+  pointer-events: none;
+  opacity: 0.92;
+  filter: drop-shadow(0 0 14px rgba(227, 178, 60, 0.22));
+}
+
+.cert__seal-ring {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.6;
+  opacity: 0.55;
+}
+
+.cert__seal-ring--dashed {
+  stroke-dasharray: 3 6;
+  stroke-width: 1.1;
+  opacity: 0.4;
+}
+
+.cert__seal-text {
+  fill: var(--gold-soft);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
+  opacity: 0.85;
+}
+
+.cert__seal-core text {
+  fill: var(--gold-soft);
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.cert__seal-core .cert__seal-sub {
+  font-size: 13px;
+  letter-spacing: 3px;
+  opacity: 0.7;
+}
+
+/* --- carimbo --- */
+
+.cert__stamp {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  gap: 0.05rem;
+  padding: 0.4rem 0.7rem 0.3rem;
+  pointer-events: none;
+  color: var(--stamp);
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--stamp) 35%, transparent);
+  /* O ruído recorta a tinta de forma irregular — é o que faz o carimbo
+     parecer prensado à mão em vez de desenhado. */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='4'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='2.2' intercept='-0.35'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
+  mask-size: 130px 130px;
+  will-change: transform;
+}
+
+.cert__stamp span {
+  font-family: var(--font-display);
+  font-size: clamp(0.7rem, 1.9vw, 0.82rem);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.cert__stamp em {
+  font-style: normal;
+  font-size: 0.5rem;
+  letter-spacing: 0.14em;
+  opacity: 0.85;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cert__rosette {
+    animation: none;
+  }
+}

@@ -11,6 +11,7 @@ import { useLenis } from "lenis/react";
 import { eras } from "../data/timeline";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { Reveal, RevealGroup, RevealItem } from "./Reveal";
+import { SectionHead } from "./fx";
 import { Lightbox } from "./Lightbox";
 import "./Timeline.css";
 
@@ -36,6 +37,56 @@ function buildWavePath(width) {
   return d;
 }
 
+/* --------------------------------------------------------------------------
+   Percurso
+   O trajeto é uma serpentina: cada era corre na horizontal até acabar o seu
+   trilho e então o palco inteiro desce uma altura de viewport para a era
+   seguinte. Em "unidades de percurso", isso vira uma sequência alternada de
+   trechos horizontais (de comprimento `distance[i]`) e verticais (de altura
+   `viewportH`), e é essa régua única que a rolagem percorre.
+   -------------------------------------------------------------------------- */
+
+function buildRoute(distances, viewportH) {
+  const starts = [];
+  const yIn = [0];
+  const yOut = [0];
+  let travelled = 0;
+
+  distances.forEach((distance, i) => {
+    starts.push(travelled);
+
+    travelled += distance;
+    yIn.push(travelled);
+    yOut.push(i * viewportH);
+
+    if (i < distances.length - 1) {
+      travelled += viewportH;
+      yIn.push(travelled);
+      yOut.push((i + 1) * viewportH);
+    }
+  });
+
+  return { starts, yIn, yOut, total: travelled };
+}
+
+/** Framer exige entradas estritamente crescentes; eras sem trilho a percorrer
+    produzem pontos repetidos, que são descartados aqui. */
+function monotonic(input, output) {
+  const ins = [];
+  const outs = [];
+
+  input.forEach((value, i) => {
+    if (i === 0 || value > ins[ins.length - 1]) {
+      ins.push(value);
+      outs.push(output[i]);
+    } else {
+      outs[outs.length - 1] = output[i];
+    }
+  });
+
+  return ins.length > 1 ? [ins, outs] : [[0, 1], [outs[0], outs[0]]];
+}
+
 /* -------------------------------------------------------------------------- */
 
 export function Timeline() {
@@ -44,14 +95,14 @@ export function Timeline() {
   const horizontal = isWide && !reduced;
 
   const scrollerRef = useRef(null);
-  const trackRef = useRef(null);
+  const viewportRef = useRef(null);
   const lenis = useLenis();
 
   const [metrics, setMetrics] = useState({
-    trackWidth: 0,
-    distance: 0,
     viewportW: 0,
-    ranges: [],
+    viewportH: 0,
+    widths: [],
+    distances: [],
   });
   const [activeIndex, setActiveIndex] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState(null);
@@ -73,45 +124,49 @@ export function Timeline() {
     [photos],
   );
 
-  /* --- medição do trilho --- */
+  /* --- medição --- */
   useLayoutEffect(() => {
-    // Sem o trilho montado não há o que medir; as métricas antigas ficam
+    // Sem o palco montado não há o que medir; as métricas antigas ficam
     // inertes porque só são lidas no modo horizontal.
     if (!horizontal) return;
 
-    const track = trackRef.current;
-    if (!track) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+
+    // Consultar o DOM em vez de guardar um array de refs: um callback de ref
+    // inline se desprende e reanexa a cada render, e a lista chegaria vazia
+    // em parte dos ciclos.
+    const tracks = () => Array.from(viewport.querySelectorAll(".erarow__track"));
 
     const measure = () => {
-      const trackWidth = track.scrollWidth;
-      const viewportW = window.innerWidth;
-      const trackLeft = track.getBoundingClientRect().left;
+      const viewportW = viewport.clientWidth;
+      const viewportH = viewport.clientHeight;
 
-      // Diferenças de rect não são afetadas pelo translate aplicado ao trilho
-      const ranges = Array.from(track.querySelectorAll("[data-era]")).map((el) => {
-        const rect = el.getBoundingClientRect();
-        return { start: rect.left - trackLeft, end: rect.right - trackLeft };
-      });
+      const widths = tracks().map((track) => {
+        // Diferenças de rect não são afetadas pelo translate aplicado ao trilho
+        const trackLeft = track.getBoundingClientRect().left;
+        track.querySelectorAll("[data-rail-item]").forEach((el) => {
+          const rect = el.getBoundingClientRect();
+          const centerX = rect.left - trackLeft + rect.width / 2;
+          el.style.setProperty("--wave-y", `${(waveY(centerX) - WAVE_MID).toFixed(2)}px`);
+        });
 
-      // Cada item recebe o deslocamento vertical da onda na sua posição
-      track.querySelectorAll("[data-rail-item]").forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        const centerX = rect.left - trackLeft + rect.width / 2;
-        el.style.setProperty("--wave-y", `${(waveY(centerX) - WAVE_MID).toFixed(2)}px`);
+        return track.scrollWidth;
       });
 
       setMetrics({
-        trackWidth,
-        distance: Math.max(0, trackWidth - viewportW),
         viewportW,
-        ranges,
+        viewportH,
+        widths,
+        distances: widths.map((w) => Math.max(0, w - viewportW)),
       });
     };
 
     // O ResizeObserver dispara na primeira observação, então ele mesmo faz a
     // medição inicial — nada de setState direto no corpo do efeito.
     const observer = new ResizeObserver(measure);
-    observer.observe(track);
+    observer.observe(viewport);
+    tracks().forEach((track) => observer.observe(track));
     window.addEventListener("resize", measure);
     document.fonts?.ready.then(measure).catch(() => {});
 
@@ -121,23 +176,32 @@ export function Timeline() {
     };
   }, [horizontal]);
 
-  /* --- scroll vertical → deslocamento horizontal --- */
+  const route = useMemo(
+    () => buildRoute(metrics.distances, metrics.viewportH),
+    [metrics.distances, metrics.viewportH],
+  );
+
+  /* --- rolagem vertical → percurso em serpentina --- */
   const { scrollYProgress } = useScroll({
     target: scrollerRef,
     offset: ["start start", "end end"],
   });
 
-  const xRaw = useTransform(scrollYProgress, [0, 1], [0, -metrics.distance]);
-  const x = useSpring(xRaw, { stiffness: 210, damping: 38, mass: 0.35 });
+  const [yInput, yOutput] = useMemo(() => {
+    if (route.total <= 0) return [[0, 1], [0, 0]];
+    const [ins, outs] = monotonic(route.yIn, route.yOut);
+    return [ins.map((v) => v / route.total), outs.map((v) => -v)];
+  }, [route]);
 
-  // Ponto do trilho alinhado ao centro da tela: guia a onda acesa e o marcador
-  const headX = useTransform(x, (value) => -value + metrics.viewportW / 2);
-  const headY = useTransform(headX, (value) => waveY(value));
+  const yRaw = useTransform(scrollYProgress, yInput, yOutput);
+  const y = useSpring(yRaw, { stiffness: 190, damping: 36, mass: 0.4 });
 
-  useMotionValueEvent(headX, "change", (center) => {
-    const found = metrics.ranges.findIndex((r) => center >= r.start && center < r.end);
-    if (found === -1) return;
-    setActiveIndex((prev) => (found === prev ? prev : found));
+  // Qual era está encostada no topo — durante a descida, vira na metade
+  useMotionValueEvent(y, "change", (value) => {
+    if (!metrics.viewportH) return;
+    const index = Math.round(-value / metrics.viewportH);
+    const clamped = Math.min(eras.length - 1, Math.max(0, index));
+    setActiveIndex((prev) => (prev === clamped ? prev : clamped));
   });
 
   const activeEra = eras[Math.min(activeIndex, eras.length - 1)];
@@ -146,17 +210,18 @@ export function Timeline() {
   const goToEra = useCallback(
     (index) => {
       const scroller = scrollerRef.current;
-      const range = metrics.ranges[index];
-      if (!scroller || !range || metrics.distance <= 0) return;
+      const start = route.starts[index];
+      if (!scroller || start === undefined || route.total <= 0) return;
 
+      // A distância rolável do scroller é exatamente `route.total`, então a
+      // posição de percurso e o deslocamento em pixels são a mesma medida.
       const scrollerTop = scroller.getBoundingClientRect().top + window.scrollY;
-      const progress = Math.min(1, Math.max(0, range.start / metrics.distance));
-      const top = scrollerTop + progress * metrics.distance;
+      const top = scrollerTop + start;
 
       if (lenis) lenis.scrollTo(top, { duration: 1.1 });
       else window.scrollTo({ top, behavior: "smooth" });
     },
-    [lenis, metrics.distance, metrics.ranges],
+    [lenis, route],
   );
 
   const navigateLightbox = useCallback(
@@ -169,11 +234,6 @@ export function Timeline() {
     [photos.length],
   );
 
-  const wavePath = useMemo(
-    () => buildWavePath(metrics.trackWidth),
-    [metrics.trackWidth],
-  );
-
   const openPhoto = useCallback(
     (src) => setLightboxIndex(photoIndexOf(src)),
     [photoIndexOf],
@@ -181,112 +241,50 @@ export function Timeline() {
 
   return (
     <section
-      className="timeline"
+      className="timeline section--split"
       id="trajetoria"
       style={{ "--accent": horizontal ? activeEra.accent : undefined }}
     >
       {/* O título fica em fluxo normal: a área fixada abaixo ganha a altura
           inteira da viewport só para o conteúdo em movimento. */}
-      <header className="timeline__intro shell">
-        <p className="eyebrow">Trajetória</p>
-        <h2 className="section-title">Uma década e meia, em movimento</h2>
-        <p className="lead">
-          De uma escola em Porto Velho a um registro de software no INPI. Cada ano tem sua
-          própria cor — e suas próprias fotos.
-        </p>
+      <div className="timeline__intro shell">
+        <SectionHead
+          index="02"
+          eyebrow="Trajetória"
+          title="Uma década e meia, em movimento"
+          lead="De uma escola em Porto Velho a um registro de software no INPI. Cada ano tem sua própria cor — e suas próprias fotos."
+        />
         {horizontal ? (
           <p className="timeline__hint">
             <span className="timeline__hint-icon" aria-hidden="true" />
-            Role para avançar no tempo
+            Role: a linha corre dentro do ano e desce ao virar o ano
           </p>
         ) : null}
-      </header>
+      </div>
 
       {horizontal ? (
         <div
           className="timeline__scroller"
           ref={scrollerRef}
-          style={{ height: `calc(100svh + ${metrics.distance}px)` }}
+          style={{ height: `calc(100svh + ${route.total}px)` }}
         >
-          <div className="timeline__viewport is-pinned">
+          <div className="timeline__viewport is-pinned" ref={viewportRef}>
             <div className="timeline__glow" aria-hidden="true" />
 
-            <motion.div className="timeline__track" ref={trackRef} style={{ x }}>
-              <svg
-                className="timeline__wave"
-                width={metrics.trackWidth || 1}
-                height={WAVE_H}
-                viewBox={`0 0 ${metrics.trackWidth || 1} ${WAVE_H}`}
-                aria-hidden="true"
-                focusable="false"
-              >
-                <defs>
-                  <mask id="wave-reveal">
-                    <motion.rect
-                      x="0"
-                      y="0"
-                      height={WAVE_H}
-                      fill="#fff"
-                      style={{ width: headX }}
-                    />
-                  </mask>
-                  <filter id="wave-glow" x="-30%" y="-100%" width="160%" height="300%">
-                    <feGaussianBlur stdDeviation="5" result="blur" />
-                    <feMerge>
-                      <feMergeNode in="blur" />
-                      <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                  </filter>
-                </defs>
-
-                <path className="wave wave--base" d={wavePath} />
-                <path
-                  className="wave wave--lit"
-                  d={wavePath}
-                  mask="url(#wave-reveal)"
-                  filter="url(#wave-glow)"
-                />
-
-                <motion.g style={{ x: headX, y: headY }}>
-                  <circle className="wave__halo" r="16" />
-                  <circle className="wave__head" r="5" />
-                </motion.g>
-              </svg>
-
-              {eras.map((era) => (
-                <article
-                  className="era"
-                  data-era={era.id}
+            <motion.div className="timeline__stage" style={{ y }}>
+              {eras.map((era, i) => (
+                <EraRow
                   key={era.id}
-                  style={{ "--era-accent": era.accent }}
-                >
-                  <div className="era__intro">
-                    <span className="era__period">{era.period}</span>
-                    <p className="era__kicker">{era.kicker}</p>
-                    <h3 className="era__title">{era.title}</h3>
-                    <p className="era__summary">{era.summary}</p>
-                    <ul className="era__facts">
-                      {era.facts.map((fact) => (
-                        <li key={fact}>{fact}</li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="era__rail">
-                    {era.rail.map((item, i) =>
-                      item.kind === "photo" ? (
-                        <PhotoCard
-                          key={item.src}
-                          item={item}
-                          up={i % 2 === 0}
-                          onOpen={() => openPhoto(item.src)}
-                        />
-                      ) : (
-                        <NoteCard key={item.title} item={item} up={i % 2 === 0} />
-                      ),
-                    )}
-                  </div>
-                </article>
+                  era={era}
+                  height={metrics.viewportH}
+                  width={metrics.widths[i] ?? 0}
+                  distance={metrics.distances[i] ?? 0}
+                  start={route.starts[i] ?? 0}
+                  total={route.total}
+                  viewportW={metrics.viewportW}
+                  progress={scrollYProgress}
+                  onOpenPhoto={openPhoto}
+                />
               ))}
             </motion.div>
 
@@ -317,6 +315,132 @@ export function Timeline() {
         onClose={() => setLightboxIndex(null)}
         onNavigate={navigateLightbox}
       />
+    </section>
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Faixa de uma era — corre na horizontal por conta própria
+   -------------------------------------------------------------------------- */
+
+function EraRow({
+  era,
+  height,
+  width,
+  distance,
+  start,
+  total,
+  viewportW,
+  progress,
+  onOpenPhoto,
+}) {
+  /* A faixa fica parada em 0 até a rolagem alcançar o seu trecho, corre até
+     -distance e trava lá — assim a era anterior permanece no fim do trilho
+     enquanto sai de cena, e a seguinte já espera no começo do dela. */
+  const [xInput, xOutput] = useMemo(() => {
+    if (total <= 0 || distance <= 0) return [[0, 1], [0, 0]];
+
+    const a = start / total;
+    const b = (start + distance) / total;
+    const input = [];
+    const output = [];
+
+    if (a > 0) {
+      input.push(0);
+      output.push(0);
+    }
+    input.push(a, b);
+    output.push(0, -distance);
+    if (b < 1) {
+      input.push(1);
+      output.push(-distance);
+    }
+
+    return [input, output];
+  }, [start, distance, total]);
+
+  const xRaw = useTransform(progress, xInput, xOutput);
+  const x = useSpring(xRaw, { stiffness: 210, damping: 38, mass: 0.35 });
+
+  // Ponto do trilho alinhado ao centro da tela: guia a onda acesa e o marcador
+  const headX = useTransform(x, (value) => -value + viewportW / 2);
+  const headY = useTransform(headX, (value) => waveY(value));
+
+  const wavePath = useMemo(() => buildWavePath(width), [width]);
+  const maskId = `wave-reveal-${era.id}`;
+  const glowId = `wave-glow-${era.id}`;
+
+  return (
+    <section
+      className="erarow"
+      data-era={era.id}
+      style={{ height: height || "100svh", "--era-accent": era.accent }}
+    >
+      <motion.div className="erarow__track" style={{ x }}>
+        <svg
+          className="erarow__wave"
+          width={width || 1}
+          height={WAVE_H}
+          viewBox={`0 0 ${width || 1} ${WAVE_H}`}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <defs>
+            <mask id={maskId}>
+              <motion.rect x="0" y="0" height={WAVE_H} fill="#fff" style={{ width: headX }} />
+            </mask>
+            <filter id={glowId} x="-30%" y="-100%" width="160%" height="300%">
+              <feGaussianBlur stdDeviation="5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <path className="wave wave--base" d={wavePath} />
+          <path
+            className="wave wave--lit"
+            d={wavePath}
+            mask={`url(#${maskId})`}
+            filter={`url(#${glowId})`}
+          />
+
+          <motion.g style={{ x: headX, y: headY }}>
+            <circle className="wave__halo" r="16" />
+            <circle className="wave__head" r="5" />
+          </motion.g>
+        </svg>
+
+        <article className="era">
+          <div className="era__intro">
+            <span className="era__period">{era.period}</span>
+            <p className="era__kicker">{era.kicker}</p>
+            <h3 className="era__title">{era.title}</h3>
+            <p className="era__summary">{era.summary}</p>
+            <ul className="era__facts">
+              {era.facts.map((fact) => (
+                <li key={fact}>{fact}</li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="era__rail">
+            {era.rail.map((item, i) =>
+              item.kind === "photo" ? (
+                <PhotoCard
+                  key={item.src}
+                  item={item}
+                  up={i % 2 === 0}
+                  onOpen={() => onOpenPhoto(item.src)}
+                />
+              ) : (
+                <NoteCard key={item.title} item={item} up={i % 2 === 0} />
+              ),
+            )}
+          </div>
+        </article>
+      </motion.div>
     </section>
   );
 }

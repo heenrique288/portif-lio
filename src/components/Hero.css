@@ -17,15 +17,7 @@
   pointer-events: none;
 }
 
-.hero__grid {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-  background-size: 76px 76px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, #000 20%, transparent 78%);
-}
+/* A malha quadriculada saiu daqui — o relevo em <Topo> ocupa o lugar dela */
 
 /* --- conteúdo --- */
 
@@ -57,17 +49,13 @@
   animation: pin-pulse 2.6s ease-in-out infinite;
 }
 
-@keyframes pin-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 0%, transparent);
-  }
-}
+/* @keyframes pin-pulse vive em index.css — é compartilhado com outras seções */
 
+/* Sem `mix-blend-mode` aqui: um blend sobre o nome obriga o navegador a
+   recompor o fundo (aurora WebGL + relevo animado) a cada quadro, e as letras
+   piscavam durante a entrada. */
 .hero__name {
+  position: relative;
   font-size: var(--t-display);
   font-weight: 700;
   letter-spacing: -0.045em;
@@ -101,9 +89,12 @@
   vertical-align: bottom;
 }
 
+/* Sem `will-change: transform`: ele promoveria cada caractere a uma camada
+   própria e permanente, o que troca o antialiasing do texto recortado por
+   gradiente e faz as letras tremularem. O framer-motion já promove o que
+   precisa enquanto a animação roda. */
 .split__inner {
   display: inline-block;
-  will-change: transform;
 }
 
 .hero__role {
@@ -134,8 +125,18 @@
   color: var(--fg-muted);
   border: 1px solid var(--line);
   border-radius: var(--r-full);
-  background: color-mix(in srgb, var(--bg-1) 60%, transparent);
+  background: var(--glass);
   backdrop-filter: blur(6px);
+  transition:
+    border-color var(--d-base) var(--e-out),
+    color var(--d-base) var(--e-out),
+    transform var(--d-base) var(--e-out);
+}
+
+.hero__facts li:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--fg);
+  transform: translateY(-2px);
 }
 
 .hero__facts span {

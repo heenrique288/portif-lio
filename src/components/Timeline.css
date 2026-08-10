@@ -9,7 +9,6 @@
 
 .timeline {
   position: relative;
-  border-top: 1px solid var(--line);
   transition: --accent 700ms var(--e-out);
 }
 
@@ -21,7 +20,7 @@
   padding-block: clamp(5rem, 12vh, var(--s-8)) clamp(2.5rem, 6vh, 4rem);
 }
 
-.timeline__intro .section-title {
+.timeline__intro .sec-head__title {
   max-width: 20ch;
 }
 
@@ -98,9 +97,43 @@
   }
 }
 
-/* --- trilho horizontal --- */
+/* --- palco em serpentina --- */
 
-.timeline__track {
+/* O palco empilha uma faixa por era e desliza na vertical; cada faixa corre
+   na horizontal por conta própria. */
+.timeline__stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  will-change: transform;
+}
+
+.erarow {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* Costura entre um ano e o seguinte — passa pela tela na descida */
+.erarow + .erarow::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--era-accent) 55%, transparent) 25%,
+    color-mix(in srgb, var(--era-accent) 55%, transparent) 75%,
+    transparent
+  );
+}
+
+.erarow__track {
   position: absolute;
   inset: 0;
   z-index: 1;
@@ -111,7 +144,7 @@
   will-change: transform;
 }
 
-.timeline__wave {
+.erarow__wave {
   position: absolute;
   top: 50%;
   left: 0;
@@ -153,7 +186,9 @@
   display: flex;
   align-items: center;
   gap: clamp(2rem, 4vw, 4.5rem);
-  padding-right: clamp(4rem, 9vw, 10rem);
+  /* Folga curta no fim: cada era agora vive na própria faixa, então sobra de
+     trilho vazio viraria rolagem sem nada acontecendo. */
+  padding-right: clamp(1.5rem, 4vw, 4rem);
 }
 
 .era__intro {
@@ -475,6 +510,9 @@
 .stacked__era {
   position: relative;
   padding-left: 1.75rem;
+  /* A versão empilhada reaproveita .era__kicker e .era__facts, que pedem
+     --era-accent; sem este apelido a cor da era não chegava até elas. */
+  --era-accent: var(--accent);
 }
 
 .stacked__era::before {

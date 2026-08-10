@@ -24,6 +24,12 @@
   --accent: #60a5fa;
   --accent-ink: #08080b;
 
+  /* --- elevação --- */
+  --sh-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.6);
+  --sh-2: 0 18px 44px -20px rgba(0, 0, 0, 0.72);
+  --sh-3: 0 40px 90px -30px rgba(0, 0, 0, 0.85);
+  --glass: color-mix(in srgb, var(--bg-1) 62%, transparent);
+
   /* --- acentos por era da trajetória --- */
   --era-amber: #fbbf24;
   --era-cyan: #22d3ee;
@@ -230,29 +236,8 @@ ol {
   padding-block: clamp(5rem, 12vh, var(--s-8));
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-family: var(--font-display);
-  font-size: var(--t-xs);
-  font-weight: 500;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-}
-
-.eyebrow::before {
-  content: "";
-  width: 1.75rem;
-  height: 1px;
-  background: var(--accent);
-}
-
-.section-title {
-  font-size: var(--t-h2);
-  margin-top: var(--s-3);
-}
+/* O par sobrancelha + título passou a ser responsabilidade de <SectionHead>
+   (components/fx.jsx), que também cuida da numeração e da animação. */
 
 .lead {
   font-size: var(--t-lead);
@@ -267,6 +252,36 @@ ol {
   background: var(--line);
 }
 
+/* Divisor entre seções: some nas pontas em vez de bater nas laterais da tela */
+.section--split::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong) 18%, var(--line-strong) 82%, transparent);
+}
+
+/* Brilho de acento que ancora a seção sem virar um bloco de cor */
+.section--glow::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  /* Quase todo dentro da seção: um z-index negativo escapando para cima
+     acabaria escondido atrás do contexto de empilhamento do hero. */
+  top: -6rem;
+  z-index: -1;
+  width: min(90vw, 900px);
+  height: 28rem;
+  translate: -50% 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent 70%
+  );
+  filter: blur(30px);
+}
+
 /* Ruído sutil sobre os gradientes — evita banding (Aurora UI) */
 .grain::after {
   content: "";
@@ -276,6 +291,34 @@ ol {
   opacity: 0.038;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ==========================================================================
+   Animações compartilhadas
+   ========================================================================== */
+
+/* Pulso do ponto "ao vivo" — usado no hero e nos cargos atuais */
+@keyframes pin-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--accent) 0%, transparent);
+  }
+}
+
+/* Deriva lenta da mancha de luz do contato */
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(-4%, 2%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -3%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(5%, 1%, 0) scale(0.96);
+  }
 }
 
 /* ==========================================================================

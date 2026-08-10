@@ -1,11 +1,37 @@
 export const projects = [
   {
+    id: "calama-devs",
+    index: "03",
+    year: "2025 — atual",
+    title: "Calama Devs",
+    tagline: "Ação de extensão · IFRO Calama",
+    accent: "#34d399",
+    description:
+      "Projeto de extensão em que estudantes de Análise e Desenvolvimento de Sistemas constroem soluções tecnológicas para demandas reais — internas do campus e da comunidade externa. Integra ensino, pesquisa e extensão por meio de desenvolvimento colaborativo. Atualmente em processo de transformação em Empresa Júnior.",
+    bullets: [
+      "Desenvolvimento colaborativo com metodologias ágeis",
+      "Atendimento a setores institucionais e à comunidade externa",
+      "Em processo de transformação em Empresa Júnior",
+    ],
+    stack: ["Metodologias ágeis", "Web", "Trabalho em equipe"],
+    role: "Integrante · desenvolvedor",
+    media: {
+      kind: "image",
+      src: "/media/calama-devs-equipe-2.jpg",
+      w: 1600,
+      h: 1200,
+      alt: "Equipe do projeto de extensão Calama Devs reunida.",
+      logo: "/media/calama-devs-logo.jpg",
+    },
+  },
+  {
     id: "rif",
     index: "01",
     year: "2026",
     title: "RIF — Gestão de Refeições do IFRO",
     tagline: "Registro de Programa de Computador · INPI",
-    accent: "#fb7185",
+    // Ouro, e não rosa: o cartão inteiro precisa conversar com o certificado
+    accent: "#e3b23c",
     description:
       "Sistema de gestão das refeições servidas no IFRO, desenvolvido pelo Calama Devs para uma demanda real do campus. O software foi registrado no Instituto Nacional da Propriedade Industrial sob o processo BR512026003957-6, com validade de 50 anos.",
     bullets: [
@@ -41,35 +67,10 @@ export const projects = [
     link: { href: "https://fmassessoriaemsst.com/", label: "fmassessoriaemsst.com" },
     media: {
       kind: "logo",
-      src: "/media/fm-assessoria-logo.png",
-      w: 400,
-      h: 191,
+      src: "/media/fm-assessoria-square.png",
+      w: 1080,
+      h: 1080,
       alt: "Logotipo do grupo FM Assessoria em Saúde e Segurança do Trabalho e CEMP.",
-    },
-  },
-  {
-    id: "calama-devs",
-    index: "03",
-    year: "2025 — atual",
-    title: "Calama Devs",
-    tagline: "Ação de extensão · IFRO Calama",
-    accent: "#34d399",
-    description:
-      "Projeto de extensão em que estudantes de Análise e Desenvolvimento de Sistemas constroem soluções tecnológicas para demandas reais — internas do campus e da comunidade externa. Integra ensino, pesquisa e extensão por meio de desenvolvimento colaborativo. Atualmente em processo de transformação em Empresa Júnior.",
-    bullets: [
-      "Desenvolvimento colaborativo com metodologias ágeis",
-      "Atendimento a setores institucionais e à comunidade externa",
-      "Em processo de transformação em Empresa Júnior",
-    ],
-    stack: ["Metodologias ágeis", "Web", "Trabalho em equipe"],
-    role: "Integrante · desenvolvedor",
-    media: {
-      kind: "image",
-      src: "/media/calama-devs-equipe-2.jpg",
-      w: 1600,
-      h: 1200,
-      alt: "Equipe do projeto de extensão Calama Devs reunida.",
-      logo: "/media/calama-devs-logo.jpg",
     },
   },
   {
@@ -102,30 +103,33 @@ export const experiences = [
   {
     id: "tjro",
     period: "2025 — atual",
-    org: "Tribunal de Justiça de Rondônia",
-    role: "Estagiário · Gabinete da Secretaria de Gestão de Pessoas (SGP)",
+    org: "TJRO",
+    orgFull: "Tribunal de Justiça de Rondônia",
+    role: "Estagiário · Gabinete da SGP",
     kind: "Estágio remunerado",
     current: true,
-    description:
-      "Atuação no gabinete da SGP, apoiando as rotinas administrativas e de gestão de pessoas do Tribunal.",
+    description: "Rotinas administrativas e de gestão de pessoas do Tribunal.",
+    logo: "/media/logos/tjro.jpg",
   },
   {
     id: "censipam",
     period: "2025",
     org: "CENSIPAM",
+    orgFull: "Sistema de Proteção da Amazônia",
     role: "Estagiário",
-    kind: "Centro Gestor e Operacional do Sistema de Proteção da Amazônia",
-    description:
-      "Passagem breve, de três dias, pelo centro responsável pelo monitoramento e pela proteção do território amazônico.",
+    kind: "Passagem breve",
+    description: "Três dias no centro que monitora o território amazônico.",
+    logo: "/media/logos/censipam.png",
   },
   {
     id: "cgti",
     period: "2023",
-    org: "IFRO · Campus Porto Velho Calama",
-    role: "Estagiário · CGTI — Coordenação de Gestão de Tecnologia da Informação",
+    org: "IFRO",
+    orgFull: "Campus Porto Velho Calama",
+    role: "Estagiário · CGTI",
     kind: "Estágio não remunerado",
-    description:
-      "Suporte técnico a professores e servidores do campus, ainda durante o Ensino Médio Integrado.",
+    description: "Suporte técnico a professores e servidores do campus.",
+    logo: "/media/logos/ifro.png",
   },
 ];
 

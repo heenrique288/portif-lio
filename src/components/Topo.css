@@ -1,0 +1,36 @@
+.topo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  /* Desvanece nas bordas para o campo não terminar num corte reto */
+  mask-image: radial-gradient(ellipse 78% 68% at 50% 45%, #000 12%, transparent 82%);
+}
+
+.topo path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.32);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  /* A respiração é dessincronizada pelo animation-delay de cada anel: o campo
+     inteiro ondula em vez de pulsar em bloco. */
+  animation: topo-breathe 14s ease-in-out infinite alternate;
+}
+
+@keyframes topo-breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.035);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topo path {
+    animation: none;
+  }
+}

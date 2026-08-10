@@ -8,6 +8,7 @@ import {
   useTransform,
 } from "framer-motion";
 import Aurora from "./Aurora";
+import { Topo } from "./Topo";
 import "./Hero.css";
 
 const NAME = "Henrique José";
@@ -79,7 +80,7 @@ export function Hero() {
     <section className="hero grain" id="inicio" ref={ref}>
       <motion.div className="hero__bg" aria-hidden="true" style={reduced ? undefined : { y: bgY, x: driftX }}>
         <Aurora colorStops={["#f22548", "#0343a7", "#EAB308"]} blend={0.5} amplitude={1.0} speed={1.0} />
-        <div className="hero__grid" />
+        <Topo />
       </motion.div>
 
       <motion.div

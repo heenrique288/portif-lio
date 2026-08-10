@@ -1,40 +1,77 @@
+import { motion, useReducedMotion } from "framer-motion";
 import { experiences } from "../data/projects";
-import { Reveal, RevealGroup, RevealItem } from "./Reveal";
+import { useSpotlight } from "../hooks/useSpotlight";
+import { SectionHead } from "./fx";
 import "./Experience.css";
+
+const EASE = [0.16, 1, 0.3, 1];
 
 export function Experience() {
   return (
-    <section className="section experience" id="experiencia">
+    <section className="section experience section--split" id="experiencia">
       <div className="shell">
-        <Reveal className="experience__head">
-          <p className="eyebrow">Experiência</p>
-          <h2 className="section-title">Onde já trabalhei</h2>
-          <p className="lead">
-            Três passagens que somam suporte técnico, monitoramento do território amazônico e
-            gestão de pessoas no judiciário estadual.
-          </p>
-        </Reveal>
+        <SectionHead
+          index="04"
+          eyebrow="Experiência"
+          title="Onde já trabalhei"
+          lead="Suporte técnico, monitoramento do território amazônico e gestão de pessoas no judiciário estadual."
+        />
 
-        <RevealGroup className="experience__list" stagger={0.09}>
-          {experiences.map((job) => (
-            <RevealItem key={job.id}>
-              <article className={`job${job.current ? " job--current" : ""}`}>
-                <div className="job__period">
-                  <span>{job.period}</span>
-                  {job.current ? <em className="job__badge">Atual</em> : null}
-                </div>
-
-                <div className="job__main">
-                  <h3 className="job__org">{job.org}</h3>
-                  <p className="job__role">{job.role}</p>
-                  <p className="job__kind">{job.kind}</p>
-                  <p className="job__desc">{job.description}</p>
-                </div>
-              </article>
-            </RevealItem>
+        <ol className="experience__grid">
+          {experiences.map((job, i) => (
+            <Job key={job.id} job={job} index={i} />
           ))}
-        </RevealGroup>
+        </ol>
       </div>
     </section>
+  );
+}
+
+/**
+ * O cartão entra girando levemente para trás no eixo X, como uma ficha sendo
+ * baixada sobre a mesa — cada um com o seu atraso, da esquerda para a direita.
+ */
+function Job({ job, index }) {
+  const reduced = useReducedMotion();
+  const spotRef = useSpotlight();
+
+  return (
+    <motion.li
+      className={`jobcard${job.current ? " jobcard--current" : ""}`}
+      ref={spotRef}
+      initial={reduced ? undefined : { opacity: 0, y: 40, rotateX: -18 }}
+      whileInView={reduced ? undefined : { opacity: 1, y: 0, rotateX: 0 }}
+      viewport={{ once: true, margin: "0px 0px -12% 0px" }}
+      transition={{ duration: 0.8, delay: index * 0.13, ease: EASE }}
+    >
+      <div className="jobcard__top">
+        <span className="jobcard__logo">
+          <img
+            src={job.logo}
+            width={512}
+            height={512}
+            alt={`Logotipo — ${job.orgFull}`}
+            loading="lazy"
+            decoding="async"
+          />
+        </span>
+
+        {job.current ? (
+          <em className="jobcard__badge">
+            <i aria-hidden="true" />
+            Atual
+          </em>
+        ) : (
+          <span className="jobcard__kind">{job.kind}</span>
+        )}
+      </div>
+
+      <span className="jobcard__period">{job.period}</span>
+      <h3 className="jobcard__org">{job.org}</h3>
+      <p className="jobcard__full">{job.orgFull}</p>
+
+      <p className="jobcard__role">{job.role}</p>
+      <p className="jobcard__desc">{job.description}</p>
+    </motion.li>
   );
 }

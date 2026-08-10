@@ -6,56 +6,106 @@
 }
 
 .cursor__dot,
-.cursor__ring {
+.cursor__frame,
+.cursor__tag {
   position: absolute;
   top: 0;
   left: 0;
-  border-radius: var(--r-full);
   will-change: transform;
 }
 
+/* --- ponto central --- */
+
 .cursor__dot {
-  width: 7px;
-  height: 7px;
-  margin: -3.5px 0 0 -3.5px;
-  background: var(--accent);
-}
-
-.cursor__ring {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  margin: -18px 0 0 -18px;
-  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  backdrop-filter: blur(1px);
-  transition:
-    width 260ms var(--e-out),
-    height 260ms var(--e-out),
-    margin 260ms var(--e-out),
-    background-color 260ms var(--e-out);
-}
-
-.cursor__ring--label {
-  width: auto;
-  height: auto;
-  min-width: 78px;
-  margin: -18px 0 0 -39px;
-  padding: 0.5rem 0.9rem;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
   border-radius: var(--r-full);
   background: var(--accent);
-  border-color: transparent;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
-.cursor__label {
+/* --- mira de enquadramento --- */
+
+.cursor__frame {
+  --size: 30px;
+  --arm: 8px;
+  width: var(--size);
+  height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+}
+
+.cursor__frame i {
+  position: absolute;
+  width: var(--arm);
+  height: var(--arm);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 80%, transparent);
+  transition: border-color var(--d-base) var(--e-out);
+}
+
+/* Cada canto mantém só as duas bordas que formam o ângulo */
+.cursor__frame i:nth-child(1) {
+  top: 0;
+  left: 0;
+  border-right: 0;
+  border-bottom: 0;
+}
+
+.cursor__frame i:nth-child(2) {
+  top: 0;
+  right: 0;
+  border-left: 0;
+  border-bottom: 0;
+}
+
+.cursor__frame i:nth-child(3) {
+  bottom: 0;
+  right: 0;
+  border-left: 0;
+  border-top: 0;
+}
+
+.cursor__frame i:nth-child(4) {
+  bottom: 0;
+  left: 0;
+  border-right: 0;
+  border-top: 0;
+}
+
+.cursor__frame.is-active i {
+  /* Girada 45°, a mira fica mais fina para não pesar sobre o alvo */
+  border-width: 1px;
+  border-color: color-mix(in srgb, var(--accent) 95%, transparent);
+}
+
+/* --- etiqueta --- */
+
+.cursor__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: -17px 0 0 -18px;
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--r-full);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--bg) 78%, transparent);
+  backdrop-filter: blur(10px) saturate(150%);
+  box-shadow: var(--sh-2);
   font-family: var(--font-display);
-  font-size: 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--accent-ink);
+  color: var(--fg);
   white-space: nowrap;
+}
+
+.cursor__tag-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--r-full);
+  background: var(--accent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 80%, transparent);
 }
 
 /* Esconde o cursor nativo apenas quando o customizado está montado */

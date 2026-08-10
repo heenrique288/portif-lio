@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { useFinePointer } from "../hooks/useMediaQuery";
 import "./Cursor.css";
 
 /**
- * Cursor customizado: um ponto que acompanha o mouse de perto e um anel que
- * chega com atraso elástico. Elementos com `data-cursor="texto"` trocam o anel
- * por um rótulo.
+ * Cursor customizado em forma de mira de enquadramento: um ponto que acompanha
+ * o ponteiro de perto e quatro cantos que chegam com atraso elástico e se
+ * afastam sobre elementos interativos. Elementos com `data-cursor="texto"`
+ * trocam a mira por uma etiqueta.
  *
  * Só é montado em ponteiros precisos e com movimento permitido — em toque o
  * cursor nativo do sistema segue intacto.
@@ -23,11 +24,11 @@ function CursorLayer() {
   const x = useMotionValue(-200);
   const y = useMotionValue(-200);
 
-  // O ponto é quase imediato; o anel arrasta — a diferença cria a sensação de peso.
+  // O ponto é quase imediato; a mira arrasta — a diferença cria a sensação de peso.
   const dotX = useSpring(x, { stiffness: 1400, damping: 70, mass: 0.2 });
   const dotY = useSpring(y, { stiffness: 1400, damping: 70, mass: 0.2 });
-  const ringX = useSpring(x, { stiffness: 260, damping: 26, mass: 0.55 });
-  const ringY = useSpring(y, { stiffness: 260, damping: 26, mass: 0.55 });
+  const frameX = useSpring(x, { stiffness: 280, damping: 26, mass: 0.5 });
+  const frameY = useSpring(y, { stiffness: 280, damping: 26, mass: 0.5 });
 
   const [label, setLabel] = useState(null);
   const [active, setActive] = useState(false);
@@ -81,29 +82,52 @@ function CursorLayer() {
     return () => document.documentElement.classList.remove("has-custom-cursor");
   }, []);
 
+  const framed = visible && !label;
+
   return (
     <div className="cursor" aria-hidden="true">
       <motion.div
         className="cursor__dot"
         style={{ x: dotX, y: dotY }}
         animate={{
-          opacity: visible ? (label ? 0 : 1) : 0,
-          scale: pressed ? 0.6 : 1,
+          opacity: visible && !label ? 1 : 0,
+          scale: pressed ? 0.5 : active ? 0.45 : 1,
         }}
-        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
       />
 
       <motion.div
-        className={`cursor__ring${label ? " cursor__ring--label" : ""}`}
-        style={{ x: ringX, y: ringY }}
+        className={`cursor__frame${active ? " is-active" : ""}`}
+        style={{ x: frameX, y: frameY }}
         animate={{
-          opacity: visible ? 1 : 0,
-          scale: pressed ? 0.88 : label ? 1 : active ? 1.7 : 1,
+          opacity: framed ? 1 : 0,
+          // Os cantos se afastam sobre o que é clicável e recuam no clique
+          scale: pressed ? 0.82 : active ? 1.55 : 1,
+          rotate: active ? 45 : 0,
         }}
-        transition={{ type: "spring", stiffness: 340, damping: 26, mass: 0.5 }}
+        transition={{ type: "spring", stiffness: 320, damping: 24, mass: 0.5 }}
       >
-        {label ? <span className="cursor__label">{label}</span> : null}
+        <i />
+        <i />
+        <i />
+        <i />
       </motion.div>
+
+      <AnimatePresence>
+        {label ? (
+          <motion.div
+            className="cursor__tag"
+            style={{ x: frameX, y: frameY }}
+            initial={{ opacity: 0, scale: 0.7 }}
+            animate={{ opacity: 1, scale: pressed ? 0.94 : 1 }}
+            exit={{ opacity: 0, scale: 0.7 }}
+            transition={{ type: "spring", stiffness: 420, damping: 28, mass: 0.5 }}
+          >
+            <span className="cursor__tag-dot" />
+            {label}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

@@ -1,8 +1,13 @@
 /**
- * Trajetória — eras da linha do tempo.
+ * Trajetória — etapas da formação.
  *
- * Cada era tem um acento próprio; a cor guia a onda pontilhada, o brilho de
- * fundo e os detalhes de UI enquanto a era está ativa.
+ * A divisão é por ciclo escolar, não por ano: Fundamental, Médio e Superior.
+ * Dentro de cada etapa o trilho corre na horizontal em ordem cronológica, e as
+ * legendas dos cartões carregam o ano — é assim que a sequência continua
+ * legível sem uma faixa por ano.
+ *
+ * Cada etapa tem um acento próprio; a cor guia a onda pontilhada, o brilho de
+ * fundo e os detalhes de UI enquanto a etapa está ativa.
  *
  * `rail` aceita dois tipos de item:
  *   - { kind: 'photo' } → foto com legenda (abre no lightbox)
@@ -13,10 +18,10 @@
 
 export const eras = [
   {
-    id: "laura",
+    id: "fundamental",
     period: "2011 — 2021",
-    short: "2011",
-    kicker: "Onde tudo começou",
+    short: "Fundamental",
+    kicker: "Ensino Fundamental",
     title: "Instituto Laura Vicuña",
     accent: "#fbbf24",
     summary:
@@ -76,19 +81,21 @@ export const eras = [
   },
 
   {
-    id: "2022",
-    period: "2022",
-    short: "2022",
-    kicker: "Chegada ao IFRO",
-    title: "O primeiro título",
-    accent: "#22d3ee",
+    id: "medio",
+    period: "2022 — 2024",
+    short: "Médio",
+    kicker: "Ensino Médio Integrado",
+    title: "Técnico em Informática",
+    accent: "#34d399",
     summary:
-      "Entrei no Técnico em Informática do IFRO Campus Porto Velho Calama. No mesmo ano, o vôlei masculino do campus conquistou o JIFRO pela primeira vez na história — e eu estava em quadra.",
+      "Três anos no IFRO Campus Porto Velho Calama. A técnica saiu da sala de aula — estágio na CGTI, projeto integrador no Distrito de Calama — e o vôlei masculino do campus, que nunca havia vencido, foi campeão do JIFRO três vezes seguidas. No fim, o diploma.",
     facts: [
-      "Início do Técnico em Informática · IFRO Calama",
-      "JIFRO 2022 — 1º lugar, primeiro título do campus no vôlei masculino",
-      "JIF Nacional 2022 — eliminados nas quartas de final",
-      "JOER — 2º lugar na etapa municipal e a 1ª ida do IFRO à etapa estadual",
+      "Técnico em Informática · IFRO Campus Porto Velho Calama",
+      "JIFRO 2022, 2023 e 2024 — tricampeão estadual",
+      "Estágio na CGTI/IFRO — suporte técnico a servidores e docentes",
+      "Campeonato Rondoniense Sub-19 — campeão",
+      "Visita técnica ao Distrito de Calama (projeto integrador)",
+      "Formatura em 2024",
     ],
     rail: [
       {
@@ -127,27 +134,6 @@ export const eras = [
         detail:
           "Sem etapa regional naquele ano: fomos direto ao nacional e caímos nas quartas de final.",
       },
-    ],
-  },
-
-  {
-    id: "2023",
-    period: "2023",
-    short: "2023",
-    kicker: "Expansão",
-    title: "Suporte, pesquisa e o rio",
-    accent: "#34d399",
-    summary:
-      "O ano em que a técnica saiu da sala de aula. Estágio na CGTI dando suporte a professores e servidores, bicampeonato no JIFRO, o título rondoniense sub-19 e uma visita técnica ao Distrito de Calama que mudou minha noção de território.",
-    facts: [
-      "Estágio na CGTI/IFRO — suporte técnico a servidores e docentes",
-      "JIFRO 2023 — bicampeão estadual",
-      "JIF Regional 2023 — eliminados na semifinal",
-      "Campeonato Rondoniense Sub-19 — campeão",
-      "Visita técnica ao Distrito de Calama (projeto integrador)",
-      "Participação na pesquisa de mestrado ProfEPT de Daniele Severo da Silva",
-    ],
-    rail: [
       {
         kind: "photo",
         src: "/media/jifro-estadual-2023.jpg",
@@ -186,7 +172,7 @@ export const eras = [
       },
       {
         kind: "note",
-        label: "Projeto integrador",
+        label: "Projeto integrador · 2023",
         title: "Distrito de Calama",
         text: "Entrevistas com moradores, diagnóstico da sala de informática da EEEFM General Osório e práticas esportivas com os estudantes locais.",
       },
@@ -235,24 +221,6 @@ export const eras = [
         caption: "3º Info no convés",
         detail: "A turma inteira e a bandeira, no fim da viagem.",
       },
-    ],
-  },
-
-  {
-    id: "2024",
-    period: "2024",
-    short: "2024",
-    kicker: "Tricampeonato e diploma",
-    title: "O fim de um ciclo",
-    accent: "#60a5fa",
-    summary:
-      "Terceiro título consecutivo no JIFRO e a formatura do Técnico em Informática. Três anos, três primeiros lugares — e um diploma que fecha o capítulo do Ensino Médio.",
-    facts: [
-      "JIFRO 2024 — tricampeão estadual",
-      "Sem etapas regional e nacional naquele ano",
-      "Formatura do Técnico em Informática · IFRO Calama",
-    ],
-    rail: [
       {
         kind: "photo",
         src: "/media/jifro-2024.jpg",
@@ -281,6 +249,13 @@ export const eras = [
         detail: "Ensaio da turma de 2024.",
       },
       {
+        kind: "note",
+        label: "Dezembro de 2024",
+        title: "Formado em Técnico em Informática",
+        text: "O fim do Ensino Médio Integrado no IFRO Campus Porto Velho Calama.",
+        highlight: true,
+      },
+      {
         kind: "photo",
         src: "/media/formatura-beca.jpg",
         w: 1066,
@@ -302,25 +277,27 @@ export const eras = [
   },
 
   {
-    id: "2025",
-    period: "2025",
-    short: "2025",
-    kicker: "Graduação",
-    title: "Novos campos",
+    id: "superior",
+    period: "2025 — 2026",
+    short: "Superior",
+    kicker: "Ensino Superior",
+    title: "Análise e Desenvolvimento de Sistemas",
     accent: "#a78bfa",
     summary:
-      "Ingresso em Análise e Desenvolvimento de Sistemas na mesma instituição. Segunda fase da Olimpíada Brasileira de Informática, uma passagem pelo CENSIPAM e o início do estágio no Tribunal de Justiça de Rondônia.",
+      "De volta ao IFRO Calama, agora na graduação — e a virada para o trabalho: estágio no Tribunal de Justiça de Rondônia, o Calama Devs e um registro de programa de computador no INPI. Hoje, 4º período.",
     facts: [
-      "Início da graduação em Análise e Desenvolvimento de Sistemas · IFRO Calama",
+      "Análise e Desenvolvimento de Sistemas · IFRO Calama — 4º período",
+      "Registro de Programa de Computador no INPI — RIF, processo BR512026003957-6",
+      "Estágio no TJRO — Gabinete da Secretaria de Gestão de Pessoas (em curso)",
       "Olimpíada Brasileira de Informática — classificado para a 2ª fase",
       "JIFRO 2025 — 2º lugar, já pela graduação",
-      "Estágio no CENSIPAM",
-      "Início do estágio no TJRO — Gabinete da Secretaria de Gestão de Pessoas",
+      "Calama Devs — em processo de transformação em Empresa Júnior",
+      "Educação intercultural · comunidade Pupunha (Humaitá/AM)",
     ],
     rail: [
       {
         kind: "note",
-        label: "Graduação",
+        label: "2025",
         title: "Análise e Desenvolvimento de Sistemas",
         text: "De volta ao IFRO Calama, agora no ensino superior.",
       },
@@ -335,35 +312,16 @@ export const eras = [
       },
       {
         kind: "note",
-        label: "OBI",
+        label: "OBI · 2025",
         title: "2ª fase da Olimpíada Brasileira de Informática",
         text: "Algoritmos, lógica e tempo cronometrado.",
       },
       {
         kind: "note",
-        label: "Estágio",
+        label: "Estágio · 2025",
         title: "Tribunal de Justiça de Rondônia",
         text: "Gabinete da Secretaria de Gestão de Pessoas (SGP). Estágio remunerado, em curso.",
       },
-    ],
-  },
-
-  {
-    id: "2026",
-    period: "2026",
-    short: "2026",
-    kicker: "Agora",
-    title: "Calama Devs e o INPI",
-    accent: "#fb7185",
-    summary:
-      "4º período de ADS. Pelo Calama Devs, o sistema RIF virou registro de programa de computador no INPI. Em paralelo, sigo no TJRO e no projeto de educação intercultural com a comunidade Pupunha, do povo Parintintin.",
-    facts: [
-      "4º período de Análise e Desenvolvimento de Sistemas",
-      "Registro de Programa de Computador no INPI — RIF, processo BR512026003957-6",
-      "Calama Devs — em processo de transformação em Empresa Júnior",
-      "Projeto de visita técnica e educação intercultural · comunidade Pupunha (Humaitá/AM)",
-    ],
-    rail: [
       {
         kind: "photo",
         src: "/media/calama-devs-equipe-2.jpg",

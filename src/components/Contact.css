@@ -1,7 +1,6 @@
 .contact {
   position: relative;
   overflow: hidden;
-  border-top: 1px solid var(--line);
   padding-bottom: 0;
 }
 
@@ -16,7 +15,7 @@
   border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent), transparent 66%);
   filter: blur(80px);
-  opacity: 0.55;
+  opacity: 0.5;
   pointer-events: none;
   animation: aurora-drift 15s ease-in-out infinite alternate;
 }
@@ -31,22 +30,103 @@
   padding-bottom: clamp(4rem, 10vh, 7rem);
 }
 
+/* --- pílula de disponibilidade --- */
+
+.contact__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.95rem;
+  font-family: var(--font-display);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--fg-muted);
+  border: 1px solid var(--line);
+  border-radius: var(--r-full);
+  background: var(--glass);
+  backdrop-filter: blur(8px);
+}
+
+.contact__status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--r-full);
+  background: var(--era-emerald);
+  animation: pin-pulse 2.6s ease-in-out infinite;
+}
+
+/* O pulso herda --accent; aqui o ponto é verde, então o acento é local */
+.contact__status {
+  --accent: var(--era-emerald);
+}
+
+/* --- título --- */
+
 .contact__title {
+  display: grid;
+  justify-items: center;
+  gap: 0.1em;
   font-size: clamp(2.5rem, 8vw, 6rem);
   font-weight: 700;
   letter-spacing: -0.045em;
   line-height: 0.95;
-  margin-top: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+.contact__line {
+  display: block;
   background: linear-gradient(180deg, #fff 40%, #98a1af);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
+/* A máscara de recorte do RiseText corta o background-clip do pai, então o
+   degradê tem de ser aplicado na própria palavra que sobe. */
+.contact__line .rise__word,
+.contact__line-inner .rise__word {
+  background: linear-gradient(180deg, #fff 40%, #98a1af);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.contact__line--marked {
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.12em;
+}
+
+.contact__line-inner {
+  display: inline-block;
+}
+
+.contact__scribble {
+  position: absolute;
+  left: 50%;
+  bottom: -0.1em;
+  width: 106%;
+  height: auto;
+  translate: -50% 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.contact__scribble path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
 .contact__lead {
   max-width: 52ch;
   margin-inline: auto;
 }
+
+/* --- chamada principal --- */
 
 .contact__cta-wrap {
   margin-top: var(--s-3);
@@ -65,20 +145,25 @@
   padding: 0 0.55rem 0 1.75rem;
   border-radius: var(--r-full);
   border: 1px solid var(--line-strong);
-  background: color-mix(in srgb, var(--bg-1) 70%, transparent);
+  background: var(--glass);
   backdrop-filter: blur(10px);
+  box-shadow: var(--sh-2);
   font-family: var(--font-display);
   font-size: clamp(0.9rem, 2.4vw, 1.25rem);
   font-weight: 500;
   letter-spacing: -0.01em;
   transition:
     border-color var(--d-base) var(--e-out),
-    background-color var(--d-base) var(--e-out);
+    background-color var(--d-base) var(--e-out),
+    box-shadow var(--d-base) var(--e-out);
 }
 
 .contact__cta:hover {
-  border-color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow:
+    var(--sh-2),
+    0 0 40px -6px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .contact__cta-text {
@@ -132,14 +217,17 @@
   padding: 0 1.25rem;
   border-radius: var(--r-full);
   border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg-1) 40%, transparent);
   transition:
     border-color var(--d-base) var(--e-out),
+    background-color var(--d-base) var(--e-out),
     transform var(--d-base) var(--e-out);
 }
 
 .contact__links a:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  transform: translateY(-3px);
 }
 
 .contact__links span {
@@ -163,6 +251,12 @@
   stroke-linecap: round;
   stroke-linejoin: round;
   color: var(--fg-dim);
+  transition: transform var(--d-base) var(--e-out);
+}
+
+.contact__links a:hover svg {
+  transform: translate(2px, -2px);
+  color: var(--accent);
 }
 
 /* --- rodapé --- */
