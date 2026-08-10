@@ -17,52 +17,6 @@
   pointer-events: none;
 }
 
-.hero__aurora {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(90px);
-  opacity: 0.5;
-  will-change: transform;
-}
-
-.hero__aurora--1 {
-  top: -8%;
-  left: -6%;
-  width: min(60vw, 720px);
-  aspect-ratio: 1;
-  background: radial-gradient(circle at 40% 40%, #2563eb, transparent 68%);
-  animation: aurora-drift 14s ease-in-out infinite alternate;
-}
-
-.hero__aurora--2 {
-  top: 14%;
-  right: -12%;
-  width: min(55vw, 660px);
-  aspect-ratio: 1;
-  background: radial-gradient(circle at 55% 45%, #0891b2, transparent 66%);
-  opacity: 0.42;
-  animation: aurora-drift 18s ease-in-out infinite alternate-reverse;
-}
-
-.hero__aurora--3 {
-  bottom: -22%;
-  left: 26%;
-  width: min(52vw, 620px);
-  aspect-ratio: 1;
-  background: radial-gradient(circle at 50% 50%, #7c3aed, transparent 70%);
-  opacity: 0.34;
-  animation: aurora-drift 16s ease-in-out infinite alternate;
-}
-
-@keyframes aurora-drift {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(3%, -4%, 0) scale(1.12);
-  }
-}
-
 .hero__grid {
   position: absolute;
   inset: 0;

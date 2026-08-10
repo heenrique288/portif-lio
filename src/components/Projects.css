@@ -34,12 +34,71 @@
   width: 100%;
   max-width: var(--maxw);
   overflow: hidden;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--line));
   border-radius: var(--r-lg);
-  background: linear-gradient(150deg, var(--bg-1), var(--bg));
-  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.45);
+  /* Duas manchas radiais tingidas pelo acento do projeto, sobre a base
+     escura — dão profundidade sem virar um bloco de cor sólido. */
+  background:
+    radial-gradient(120% 85% at 6% -12%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 55%),
+    radial-gradient(75% 65% at 104% 116%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 62%),
+    linear-gradient(150deg, var(--bg-1), var(--bg));
+  box-shadow:
+    0 40px 100px -24px color-mix(in srgb, var(--accent) 38%, transparent),
+    0 32px 90px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
   transform-origin: 50% 15%;
   will-change: transform;
+  transition:
+    border-color var(--d-slow) var(--e-out),
+    box-shadow var(--d-slow) var(--e-out);
+}
+
+/* Textura de grade sutil, igual à do hero, esmaecendo nas bordas — fica atrás
+   de toda a mídia/texto porque pseudo-elementos ::before pintam primeiro. */
+.project::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  /* Negativo, não 0: um filho estático (a mídia, o corpo de texto) sempre
+     pinta por cima de um descendente positivo ou "auto", mesmo que venha
+     antes no DOM — só o z-index negativo garante ficar atrás deles. */
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(120% 100% at 0% 0%, #000 0%, transparent 65%);
+}
+
+/* Brilho diagonal que atravessa o cartão sob o cursor — só um acento, não um
+   holofote: opacidade baixa e faixa estreita. */
+.project::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 42%,
+    color-mix(in srgb, var(--accent) 16%, transparent) 50%,
+    transparent 58%
+  );
+  transform: translateX(-130%);
+  transition: transform 900ms var(--e-out);
+}
+
+.project:hover {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--line));
+  box-shadow:
+    0 48px 110px -22px color-mix(in srgb, var(--accent) 50%, transparent),
+    0 32px 90px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.project:hover::after {
+  transform: translateX(130%);
 }
 
 /* Véu que apaga o cartão conforme o próximo sobe por cima dele */

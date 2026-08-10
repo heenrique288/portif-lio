@@ -7,6 +7,7 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
+import Aurora from "./Aurora";
 import "./Hero.css";
 
 const NAME = "Henrique José";
@@ -57,36 +58,29 @@ export function Hero() {
 
   // Parallax de 3 camadas: fundo mais lento que o conteúdo (preset "Parallax · Standard")
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
-  const midY = useTransform(scrollYProgress, [0, 1], ["0%", "42%"]);
   const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "62%"]);
   const contentOpacity = useTransform(scrollYProgress, [0, 0.65], [1, 0]);
 
   // Deriva suave conforme o ponteiro atravessa a tela
   const px = useMotionValue(0);
-  const py = useMotionValue(0);
   const driftX = useSpring(px, { stiffness: 60, damping: 22, mass: 0.7 });
-  const driftY = useSpring(py, { stiffness: 60, damping: 22, mass: 0.7 });
 
   useEffect(() => {
     if (reduced) return;
     const onMove = (event) => {
       const nx = event.clientX / window.innerWidth - 0.5;
-      const ny = event.clientY / window.innerHeight - 0.5;
       px.set(nx * 44);
-      py.set(ny * 30);
     };
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
-  }, [px, py, reduced]);
+  }, [px, reduced]);
 
   return (
     <section className="hero grain" id="inicio" ref={ref}>
-      <div className="hero__bg" aria-hidden="true">
-        <motion.div className="hero__aurora hero__aurora--1" style={reduced ? undefined : { y: bgY, x: driftX }} />
-        <motion.div className="hero__aurora hero__aurora--2" style={reduced ? undefined : { y: midY, x: driftY }} />
-        <motion.div className="hero__aurora hero__aurora--3" style={reduced ? undefined : { y: bgY }} />
+      <motion.div className="hero__bg" aria-hidden="true" style={reduced ? undefined : { y: bgY, x: driftX }}>
+        <Aurora colorStops={["#f22548", "#0343a7", "#EAB308"]} blend={0.5} amplitude={1.0} speed={1.0} />
         <div className="hero__grid" />
-      </div>
+      </motion.div>
 
       <motion.div
         className="hero__content shell"
