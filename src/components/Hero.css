@@ -19,6 +19,7 @@
 
 /* A malha quadriculada saiu daqui — o relevo em <Topo> ocupa o lugar dela */
 
+
 /* --- conteúdo --- */
 
 .hero__content {
@@ -62,15 +63,13 @@
   line-height: 0.92;
 }
 
-/* O degradê vai no elemento que de fato carrega o texto. Aplicá-lo no <h1>
-   não funciona: o overflow:hidden de cada caractere corta o background-clip
-   e o texto transparente some. */
+/* Tinta sólida, e não degradê recortado no texto: `background-clip: text` num
+   elemento que está sendo transladado faz o navegador rasterizar as letras em
+   posições fracionárias a cada quadro, e o cintilar resultante é justamente o
+   que se queria eliminar aqui. */
 .split__inner,
 .hero__name:not(:has(.split__word)) {
-  background: linear-gradient(180deg, #fff 34%, #9aa3b2);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--fg);
 }
 
 .split__word {
@@ -90,9 +89,8 @@
 }
 
 /* Sem `will-change: transform`: ele promoveria cada caractere a uma camada
-   própria e permanente, o que troca o antialiasing do texto recortado por
-   gradiente e faz as letras tremularem. O framer-motion já promove o que
-   precisa enquanto a animação roda. */
+   própria e permanente, o que muda o antialiasing do texto. O framer-motion já
+   promove o que precisa enquanto a animação roda. */
 .split__inner {
   display: inline-block;
 }
@@ -125,8 +123,10 @@
   color: var(--fg-muted);
   border: 1px solid var(--line);
   border-radius: var(--r-full);
+  /* Sem `backdrop-filter`: estas pílulas ficam sobre a aurora em movimento, e
+     o desfoque de fundo era recalculado a cada quadro. Um véu translúcido
+     entrega praticamente o mesmo resultado de graça. */
   background: var(--glass);
-  backdrop-filter: blur(6px);
   transition:
     border-color var(--d-base) var(--e-out),
     color var(--d-base) var(--e-out),

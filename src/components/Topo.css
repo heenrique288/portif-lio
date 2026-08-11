@@ -13,24 +13,9 @@
   stroke: rgba(255, 255, 255, 0.32);
   stroke-width: 1;
   vector-effect: non-scaling-stroke;
-  transform-box: fill-box;
-  transform-origin: center;
-  /* A respiração é dessincronizada pelo animation-delay de cada anel: o campo
-     inteiro ondula em vez de pulsar em bloco. */
-  animation: topo-breathe 14s ease-in-out infinite alternate;
 }
 
-@keyframes topo-breathe {
-  from {
-    transform: scale(1);
-  }
-  to {
-    transform: scale(1.035);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .topo path {
-    animation: none;
-  }
-}
+/* O relevo é estático de propósito. Animar os 29 anéis individualmente obrigava
+   o navegador a rerasterizar o SVG mascarado inteiro a cada quadro, e era a
+   maior fonte de travamento do hero. O movimento do hero já vem da aurora, do
+   parallax e da deriva do ponteiro. */

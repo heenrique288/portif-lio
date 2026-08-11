@@ -21,7 +21,6 @@
 
 .odo__strip {
   display: block;
-  will-change: transform;
 }
 
 .odo__strip span {
@@ -50,9 +49,10 @@
   content: "\00a0";
 }
 
+/* Sem `will-change`: são dezenas de palavras pelo site, e cada uma viraria uma
+   camada de GPU permanente por causa de uma animação que roda uma vez só. */
 .rise__word {
   display: inline-block;
-  will-change: transform;
 }
 
 /* --- texto que acende com a rolagem --- */

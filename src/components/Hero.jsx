@@ -9,6 +9,7 @@ import {
 } from "framer-motion";
 import Aurora from "./Aurora";
 import { Topo } from "./Topo";
+import { useFontsReady } from "../hooks/useFontsReady";
 import "./Hero.css";
 
 const NAME = "Henrique José";
@@ -16,6 +17,7 @@ const NAME = "Henrique José";
 /** Divide o texto em caracteres animáveis mantendo a leitura por leitor de tela. */
 function SplitHeading({ text, className }) {
   const reduced = useReducedMotion();
+  const fontsReady = useFontsReady();
   const words = text.split(" ");
 
   if (reduced) return <h1 className={className}>{text}</h1>;
@@ -34,7 +36,7 @@ function SplitHeading({ text, className }) {
                 <motion.span
                   className="split__inner"
                   initial={{ y: "108%" }}
-                  animate={{ y: "0%" }}
+                  animate={fontsReady ? { y: "0%" } : { y: "108%" }}
                   transition={{ duration: 0.85, delay, ease: [0.16, 1, 0.3, 1] }}
                 >
                   {char}

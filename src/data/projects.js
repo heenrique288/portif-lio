@@ -1,7 +1,7 @@
 export const projects = [
   {
     id: "calama-devs",
-    index: "03",
+    index: "01",
     year: "2025 — atual",
     title: "Calama Devs",
     tagline: "Ação de extensão · IFRO Calama",
@@ -26,7 +26,7 @@ export const projects = [
   },
   {
     id: "rif",
-    index: "01",
+    index: "02",
     year: "2026",
     title: "RIF — Gestão de Refeições do IFRO",
     tagline: "Registro de Programa de Computador · INPI",
@@ -50,7 +50,7 @@ export const projects = [
   },
   {
     id: "fm",
-    index: "02",
+    index: "03",
     year: "2025",
     title: "FM Assessoria em SST",
     tagline: "Site institucional · projeto solo",

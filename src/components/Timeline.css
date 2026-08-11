@@ -285,7 +285,9 @@
   --wave-y: 0px;
   flex: 0 0 auto;
   align-self: center;
-  will-change: transform;
+  /* Sem `will-change`: este transform é estático (posiciona o item sobre a
+     onda) e quem anima é o trilho pai. Marcar os 33 itens promoveria 33
+     camadas permanentes de GPU sem nada a ganhar. */
 }
 
 /* A translação em % refere-se à própria altura: encosta o item na onda

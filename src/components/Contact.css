@@ -15,8 +15,11 @@
   border-radius: 50%;
   background: radial-gradient(circle, color-mix(in srgb, var(--accent) 34%, transparent), transparent 66%);
   filter: blur(80px);
-  opacity: 0.5;
+  opacity: 0.55;
   pointer-events: none;
+  /* Promove a camada: sem isto o desfoque de 80px é recalculado a cada quadro
+     da deriva, em vez de a textura pronta ser apenas recomposta. */
+  will-change: transform;
   animation: aurora-drift 15s ease-in-out infinite alternate;
 }
 
@@ -74,22 +77,12 @@
   margin-top: var(--s-2);
 }
 
+/* Tinta sólida em vez do degradê recortado: `background-clip: text` num
+   elemento que está sendo transladado obriga o navegador a rasterizar as letras
+   em posições fracionárias a cada quadro, e isso cintila. */
 .contact__line {
   display: block;
-  background: linear-gradient(180deg, #fff 40%, #98a1af);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* A máscara de recorte do RiseText corta o background-clip do pai, então o
-   degradê tem de ser aplicado na própria palavra que sobe. */
-.contact__line .rise__word,
-.contact__line-inner .rise__word {
-  background: linear-gradient(180deg, #fff 40%, #98a1af);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--fg);
 }
 
 .contact__line--marked {
@@ -159,7 +152,7 @@
 }
 
 .contact__cta:hover {
-  border-color: color-mix(in srgb, var(--accent) 60%, transparent);
+  border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   box-shadow:
     var(--sh-2),

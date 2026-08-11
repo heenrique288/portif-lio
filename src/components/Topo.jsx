@@ -47,7 +47,6 @@ function buildField() {
       d: contour(core.cx, core.cy, core.base + i * core.step, i * 0.55 + ci * 2.3, core.stretch),
       // Anéis externos mais apagados: a leitura fica de dentro para fora
       opacity: 0.5 - (i / core.rings) * 0.34,
-      delay: i * 0.35 + ci * 1.1,
     })),
   );
 }
@@ -67,7 +66,7 @@ export function Topo() {
         <path
           key={ring.id}
           d={ring.d}
-          style={{ opacity: ring.opacity, animationDelay: `${ring.delay}s` }}
+          style={{ opacity: ring.opacity }}
         />
       ))}
     </svg>

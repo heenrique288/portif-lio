@@ -276,21 +276,26 @@ ol {
   pointer-events: none;
   background: radial-gradient(
     ellipse 50% 50% at 50% 50%,
-    color-mix(in srgb, var(--accent) 12%, transparent),
+    color-mix(in srgb, var(--accent) 14%, transparent),
     transparent 70%
   );
-  filter: blur(30px);
 }
 
-/* Ruído sutil sobre os gradientes — evita banding (Aurora UI) */
+/* Ruído sutil sobre os gradientes — evita banding.
+
+   Sem `mix-blend-mode`: um blend cobrindo o hero inteiro obriga o navegador a
+   recompor toda a área a cada quadro em que a aurora WebGL ou o relevo
+   animado mudam, e era isso que fazia as letras do nome tremularem na entrada.
+   O ruído vem dessaturado (feColorMatrix) para poder ser pintado direto. */
 .grain::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  opacity: 0.038;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Baixo porque o ruído é pintado direto, e não em `overlay`: sobre um fundo
+     quase preto, cinza médio a 5% já levantava visivelmente a superfície. */
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ==========================================================================

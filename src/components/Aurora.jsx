@@ -103,11 +103,18 @@ void main() {
   float midPoint = 0.20;
   float auroraAlpha = smoothstep(midPoint - uBlend * 0.5, midPoint + uBlend * 0.5, intensity);
 
+  // A intensidade entra na cor, e nao so no alfa: com blend premultiplicado
+  // (ONE, ONE_MINUS_SRC_ALPHA) isso produz um brilho aditivo sobre fundo
+  // escuro, que e o efeito pretendido. Num tema claro a mesma conta escureceria
+  // o papel em vez de tingi-lo.
   vec3 auroraColor = intensity * rampColor;
 
   fragColor = vec4(auroraColor * auroraAlpha, auroraAlpha);
 }
 `;
+
+/** Fração da resolução de tela em que a aurora é rasterizada. */
+const RENDER_SCALE = 0.7;
 
 export default function Aurora(props) {
   const { colorStops = ["#5227FF", "#7cff67", "#5227FF"], amplitude = 1.0, blend = 0.5 } = props;
@@ -128,7 +135,12 @@ export default function Aurora(props) {
     const renderer = new Renderer({
       alpha: true,
       premultipliedAlpha: true,
-      antialias: true,
+      // Não há aresta para suavizar: a cena é um triângulo em tela cheia com
+      // degradês contínuos.
+      antialias: false,
+      // A aurora é uma bruma difusa — renderizar abaixo da resolução de tela
+      // corta o custo por pixel pela metade sem diferença perceptível.
+      dpr: RENDER_SCALE,
     });
     const gl = renderer.gl;
     gl.clearColor(0, 0, 0, 0);
@@ -144,7 +156,9 @@ export default function Aurora(props) {
       const height = ctn.offsetHeight;
       renderer.setSize(width, height);
       if (program) {
-        program.uniforms.uResolution.value = [width, height];
+        // O shader lê gl_FragCoord, que está em pixels do buffer de desenho —
+        // com dpr != 1 esse tamanho não é o mesmo do CSS.
+        program.uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height];
       }
     }
     window.addEventListener("resize", resize);
@@ -175,25 +189,62 @@ export default function Aurora(props) {
     ctn.appendChild(gl.canvas);
 
     let animateId = 0;
+    let running = false;
+    let onScreen = true;
+    // As cores só mudam quando as props mudam; recriar três Color por quadro
+    // eram ~180 alocações por segundo jogadas fora.
+    let stopsKey = colorStops.join();
+
     const update = (t) => {
       animateId = requestAnimationFrame(update);
       const { time = t * 0.01, speed = 1.0 } = propsRef.current;
       program.uniforms.uTime.value = time * speed * 0.1;
       program.uniforms.uAmplitude.value = propsRef.current.amplitude ?? 1.0;
       program.uniforms.uBlend.value = propsRef.current.blend ?? blend;
+
       const stops = propsRef.current.colorStops ?? colorStops;
-      program.uniforms.uColorStops.value = stops.map((hex) => {
-        const c = new Color(hex);
-        return [c.r, c.g, c.b];
-      });
+      const key = stops.join();
+      if (key !== stopsKey) {
+        stopsKey = key;
+        program.uniforms.uColorStops.value = stops.map((hex) => {
+          const c = new Color(hex);
+          return [c.r, c.g, c.b];
+        });
+      }
+
       renderer.render({ scene: mesh });
     };
-    animateId = requestAnimationFrame(update);
+
+    const start = () => {
+      if (running) return;
+      running = true;
+      animateId = requestAnimationFrame(update);
+    };
+
+    const stop = () => {
+      if (!running) return;
+      running = false;
+      cancelAnimationFrame(animateId);
+    };
+
+    // Sem isto o laço WebGL continua consumindo GPU enquanto o visitante
+    // percorre o resto da página, muito depois de o hero ter saído da tela.
+    const sync = () => (onScreen && !document.hidden ? start() : stop());
+
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(ctn);
+    document.addEventListener("visibilitychange", sync);
 
     resize();
+    sync();
 
     return () => {
-      cancelAnimationFrame(animateId);
+      stop();
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
       window.removeEventListener("resize", resize);
       if (ctn && gl.canvas.parentNode === ctn) {
         ctn.removeChild(gl.canvas);
